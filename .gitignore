@@ -1,4 +1,6 @@
-# prod
+# Rust / Wrangler build outputs
+target/
+build/
 dist/
 
 # dev

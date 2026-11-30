@@ -1,15 +1,42 @@
-name: Deploy Worker
+name: Build & Deploy Worker
+
 on:
   push:
+    branches:
+      - main
   pull_request:
-  repository_dispatch:
+    branches:
+      - main
   workflow_dispatch:
+
 jobs:
-  deploy:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Run Rust unit tests
+        run: cargo test --locked
+      - name: Build Worker WASM
+        run: |
+          cargo install -q worker-build --version 0.9.0
+          worker-build --release
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
       - name: Build & Deploy Worker
         uses: cloudflare/wrangler-action@v3
         with:
