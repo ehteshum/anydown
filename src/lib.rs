@@ -104,7 +104,14 @@ async fn handle_proxy(req: Request, env: &Env) -> Result<Response> {
                     upstream_headers.set(header_name, &val)?;
                 }
             }
-            upstream_headers.set("User-Agent", PROXY_USER_AGENT)?;
+            let ua = req
+                .headers()
+                .get("user-agent")
+                .ok()
+                .flatten()
+                .filter(|v| !v.trim().is_empty())
+                .unwrap_or_else(|| PROXY_USER_AGENT.to_string());
+            upstream_headers.set("User-Agent", &ua)?;
 
             let mut init = RequestInit::new();
             init.with_method(req.method())

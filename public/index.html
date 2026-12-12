@@ -3,219 +3,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Anyflare — Edge Download Accelerator</title>
+    <title>Anyflare</title>
     <link rel="icon" type="image/svg+xml" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%233B82F6" d="M13 13v5.585l1.828-1.828 1.415 1.415L12 22.414l-4.243-4.242 1.415-1.415L11 18.585V13h2zM12 2a7.001 7.001 0 0 1 6.954 6.194 5.5 5.5 0 0 1-.953 10.784v-2.014a3.5 3.5 0 1 0-1.112-6.91 5 5 0 1 0-9.777 0 3.5 3.5 0 0 0-1.292 6.88l.18.03v2.014a5.5 5.5 0 0 1-.954-10.784A7 7 0 0 1 12 2z"/></svg>' />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
     <script src="/theme.js"></script>
 </head>
 <body>
     <header>
-        <div class="container">
-            <div class="header-content">
-                <a class="logo" href="/">
-                    <span class="logo-mark" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M13 13v5.585l1.828-1.828 1.415 1.415L12 22.414l-4.243-4.242 1.415-1.415L11 18.585V13h2zM12 2a7.001 7.001 0 0 1 6.954 6.194 5.5 5.5 0 0 1-.953 10.784v-2.014a3.5 3.5 0 1 0-1.112-6.91 5 5 0 1 0-9.777 0 3.5 3.5 0 0 0-1.292 6.88l.18.03v2.014a5.5 5.5 0 0 1-.954-10.784A7 7 0 0 1 12 2z"/>
-                        </svg>
-                    </span>
-                    <span>Anyflare</span>
-                </a>
-                <nav class="nav" aria-label="Primary navigation">
-                    <a href="#how-it-works" class="hide-mobile">How it works</a>
-                    <a href="#faq">FAQ</a>
-                    <a href="#deploy">Deploy</a>
-                    <a href="https://github.com/ehteshum/anydown" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">
-                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="4"></circle>
-                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-                        </svg>
-                        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                        </svg>
-                    </button>
-                </nav>
-            </div>
-        </div>
+        <a class="brand" href="/">Anyflare</a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+        </button>
     </header>
 
     <main>
-        <div class="container">
-            <section class="hero" aria-label="Download accelerator">
-                <h1>Faster, resumable downloads through Cloudflare</h1>
-                <p class="hero-sub">Paste any direct file link to inspect its size and stream it through your own Cloudflare Worker.</p>
+        <h1>Direct download proxy</h1>
+        <p class="subtitle">Stream files through Cloudflare with byte-range resume support.</p>
 
-                <div class="command-shell">
-                    <form id="downloadForm" novalidate>
-                        <div class="url-bar">
-                            <span class="url-bar-icon" aria-hidden="true">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                                </svg>
-                            </span>
-                            <label for="urlInput" class="sr-only">Direct download URL</label>
-                            <input
-                                type="text"
-                                inputmode="url"
-                                class="url-input"
-                                id="urlInput"
-                                placeholder="Paste a direct file URL..."
-                                autocomplete="off"
-                                spellcheck="false"
-                                required
-                            >
-                            <button type="button" class="clear-btn" id="clearBtn" aria-label="Clear URL" title="Clear">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                                    <path d="M18 6 6 18M6 6l12 12"></path>
-                                </svg>
-                            </button>
-                            <button type="submit" class="primary-btn" id="downloadBtn">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                    <polyline points="7 10 12 15 17 10"></polyline>
-                                    <line x1="12" y1="15" x2="12" y2="3"></line>
-                                </svg>
-                                <span id="downloadBtnLabel">Download</span>
-                            </button>
-                        </div>
-
-                        <div class="bar-meta">
-                            <span class="bar-hint">Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to focus, <kbd>Esc</kbd> to clear</span>
-                            <button type="button" class="text-action-btn" id="inspectBtn">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <circle cx="11" cy="11" r="8"></circle>
-                                    <path d="m21 21-4.35-4.35"></path>
-                                </svg>
-                                <span id="inspectBtnLabel">Inspect file first</span>
-                            </button>
-                        </div>
-                    </form>
-
-                    <div class="error-card" id="errorCard" role="alert" aria-live="assertive">
-                        <span class="error-card-icon" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="12" y1="8" x2="12" y2="12"></line>
-                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                            </svg>
-                        </span>
-                        <div class="error-card-body">
-                            <div class="error-card-title" id="errorTitle">Could not reach file</div>
-                            <div class="error-card-msg" id="errorMsg"></div>
-                        </div>
-                    </div>
-
-                    <div class="result-card" id="resultCard" aria-live="polite">
-                        <div class="result-top">
-                            <span class="file-icon" id="fileIcon" aria-hidden="true"></span>
-                            <div class="file-info">
-                                <div class="file-name" id="fileName">download</div>
-                                <div class="file-badges" id="fileBadges"></div>
-                            </div>
-                        </div>
-                        <div class="result-actions">
-                            <button type="button" class="action-chip primary-chip" id="cardDownloadBtn">Download file</button>
-                            <button type="button" class="action-chip" id="copyLinkBtn">Copy link</button>
-                            <button type="button" class="action-chip" id="copyCurlBtn">Copy curl</button>
-                            <button type="button" class="action-chip" id="copyAriaBtn">Copy aria2c</button>
-                        </div>
-                        <div class="proxy-preview" id="proxyPreview"></div>
-                    </div>
+        <form id="downloadForm" novalidate>
+            <div class="input-row">
+                <div class="input-wrap">
+                    <label for="urlInput" class="sr-only">Direct file URL</label>
+                    <input
+                        type="text"
+                        inputmode="url"
+                        class="url-input"
+                        id="urlInput"
+                        placeholder="Paste a direct file URL"
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                    >
+                    <button type="button" class="clear-btn" id="clearBtn" aria-label="Clear URL" title="Clear">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <path d="M18 6 6 18M6 6l12 12"></path>
+                        </svg>
+                    </button>
                 </div>
-            </section>
+                <button type="submit" class="primary-btn" id="downloadBtn">
+                    <span id="downloadBtnLabel">Download</span>
+                </button>
+            </div>
 
-            <section class="section" id="how-it-works">
-                <h2 class="section-title">How it works</h2>
-                <div class="steps-grid">
-                    <div class="step-item">
-                        <span class="step-num">1</span>
-                        <h3>Paste a direct link</h3>
-                        <p>Drop any <code>http://</code> or <code>https://</code> file URL. Missing protocols default to HTTPS automatically.</p>
-                    </div>
-                    <div class="step-item">
-                        <span class="step-num">2</span>
-                        <h3>Stream via edge</h3>
-                        <p>Your Rust Worker validates the destination, follows redirects safely, and streams bytes through Cloudflare.</p>
-                    </div>
-                    <div class="step-item">
-                        <span class="step-num">3</span>
-                        <h3>Resume anywhere</h3>
-                        <p>Download directly in the browser or copy a ready-made <code>curl</code> or <code>aria2c</code> command with byte-range support.</p>
-                    </div>
-                </div>
-            </section>
+            <div class="sub-actions">
+                <button type="button" class="inspect-btn" id="inspectBtn">Inspect file</button>
+            </div>
+        </form>
 
-            <section class="section" id="faq">
-                <h2 class="section-title">Frequently asked questions</h2>
-                <div class="faq-list">
-                    <details class="faq-item" open>
-                        <summary>
-                            <span>What is Anyflare?</span>
-                            <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </summary>
-                        <div class="faq-body">
-                            Anyflare is a self-hosted download proxy running on Cloudflare Workers compiled from Rust to WebAssembly. It routes slow or unreliable direct downloads through Cloudflare's edge network while preserving byte ranges for pausing and resuming.
-                        </div>
-                    </details>
+        <div class="error-notice" id="errorNotice" role="alert" aria-live="assertive">
+            <div class="error-title" id="errorTitle">Could not access file</div>
+            <div class="error-msg" id="errorMsg"></div>
+            <a class="error-fallback" id="errorFallbackLink" href="#" download>Try downloading directly anyway</a>
+        </div>
 
-                    <details class="faq-item">
-                        <summary>
-                            <span>How are proxy links formatted?</span>
-                            <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </summary>
-                        <div class="faq-body">
-                            Links use <code>/proxy?url=&lt;encoded-url&gt;</code> (and also accept <code>/proxy/&lt;url&gt;</code> for backwards compatibility). Responses stream with <code>Content-Disposition: attachment</code> and <code>X-Content-Type-Options: nosniff</code>.
-                        </div>
-                    </details>
-
-                    <details class="faq-item">
-                        <summary>
-                            <span>Is it free to self-host?</span>
-                            <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </summary>
-                        <div class="faq-body">
-                            Yes. Anyflare is open source and runs on your own Cloudflare Workers account. Cloudflare's free tier includes 100,000 requests per day; heavy traffic follows standard Workers pricing.
-                        </div>
-                    </details>
-
-                    <details class="faq-item">
-                        <summary>
-                            <span>How is my instance protected from abuse?</span>
-                            <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </summary>
-                        <div class="faq-body">
-                            No files are stored on disk. Private, loopback, and link-local IP ranges are blocked against SSRF, and you can optionally lock your deployment with <code>AUTH_TOKEN</code>, <code>ALLOWED_HOSTS</code>, or <code>BLOCKED_HOSTS</code>.
-                        </div>
-                    </details>
-                </div>
-            </section>
-
-            <section class="deploy-band" id="deploy">
-                <div class="deploy-copy">
-                    <h2>Deploy your own instance</h2>
-                    <p>Run Anyflare on your own Cloudflare account in a couple of minutes with zero server maintenance.</p>
-                </div>
-                <div class="deploy-actions">
-                    <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/ehteshum/anydown" target="_blank" rel="noopener noreferrer" class="deploy-btn primary">
-                        Deploy to Cloudflare
-                    </a>
-                    <a href="https://github.com/ehteshum/anydown" target="_blank" rel="noopener noreferrer" class="deploy-btn secondary">
-                        View source
-                    </a>
-                </div>
-            </section>
+        <div class="file-panel" id="filePanel" aria-live="polite">
+            <div class="file-header">
+                <span class="file-name" id="fileName">download</span>
+                <div class="file-meta" id="fileMeta"></div>
+            </div>
+            <div class="file-actions">
+                <button type="button" class="ghost-btn" id="copyLinkBtn">Copy link</button>
+                <button type="button" class="ghost-btn" id="copyCurlBtn">Copy curl</button>
+                <button type="button" class="ghost-btn" id="copyAriaBtn">Copy aria2c</button>
+            </div>
+            <div class="proxy-url" id="proxyUrlText"></div>
         </div>
     </main>
-
-    <footer>
-        <div class="container">
-            <p>Powered by Cloudflare Workers &amp; Rust</p>
-        </div>
-    </footer>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -226,19 +88,17 @@
         const downloadBtn = document.getElementById('downloadBtn');
         const downloadBtnLabel = document.getElementById('downloadBtnLabel');
         const inspectBtn = document.getElementById('inspectBtn');
-        const inspectBtnLabel = document.getElementById('inspectBtnLabel');
-        const errorCard = document.getElementById('errorCard');
+        const errorNotice = document.getElementById('errorNotice');
         const errorTitle = document.getElementById('errorTitle');
         const errorMsg = document.getElementById('errorMsg');
-        const resultCard = document.getElementById('resultCard');
-        const fileIcon = document.getElementById('fileIcon');
+        const errorFallbackLink = document.getElementById('errorFallbackLink');
+        const filePanel = document.getElementById('filePanel');
         const fileNameEl = document.getElementById('fileName');
-        const fileBadges = document.getElementById('fileBadges');
-        const cardDownloadBtn = document.getElementById('cardDownloadBtn');
+        const fileMetaEl = document.getElementById('fileMeta');
         const copyLinkBtn = document.getElementById('copyLinkBtn');
         const copyCurlBtn = document.getElementById('copyCurlBtn');
         const copyAriaBtn = document.getElementById('copyAriaBtn');
-        const proxyPreview = document.getElementById('proxyPreview');
+        const proxyUrlText = document.getElementById('proxyUrlText');
         const toast = document.getElementById('toast');
 
         let toastTimer = null;
@@ -251,7 +111,7 @@
             toastTimer = setTimeout(() => {
                 toast.classList.remove('show');
                 toastTimer = null;
-            }, 2600);
+            }, 2400);
         }
 
         function normalizeUrl(raw) {
@@ -272,7 +132,7 @@
             return `${window.location.origin}/proxy?url=${encodeURIComponent(parsedUrl.toString())}`;
         }
 
-        function fallbackFilenameFromUrl(parsedUrl) {
+        function fallbackFilename(parsedUrl) {
             const parts = parsedUrl.pathname.split('/').filter(Boolean);
             const last = parts[parts.length - 1];
             if (!last) return 'download';
@@ -283,7 +143,7 @@
             }
         }
 
-        function parseFilenameFromHeader(cd, parsedUrl) {
+        function parseFilename(cd, parsedUrl) {
             if (cd) {
                 const starMatch = cd.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
                 if (starMatch && starMatch[1]) {
@@ -298,7 +158,7 @@
                     return plainMatch[1].trim().replace(/^"|"$/g, '');
                 }
             }
-            return fallbackFilenameFromUrl(parsedUrl);
+            return fallbackFilename(parsedUrl);
         }
 
         function formatBytes(bytes) {
@@ -315,84 +175,67 @@
             return `${val.toFixed(2)} ${units[i]}`;
         }
 
-        function getFileIconSvg(filename, mime) {
-            const lower = (filename || '').toLowerCase();
-            const m = (mime || '').toLowerCase();
-            if (/\.(zip|tar|gz|bz2|xz|7z|rar|iso|dmg)$/.test(lower) || m.includes('zip') || m.includes('archive') || m.includes('gzip')) {
-                return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>';
-            }
-            if (/\.(mp4|mkv|webm|mov|avi)$/.test(lower) || m.startsWith('video/')) {
-                return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><polygon points="10 9 15 12 10 15 10 9"></polygon></svg>';
-            }
-            if (/\.(mp3|wav|flac|ogg|m4a)$/.test(lower) || m.startsWith('audio/')) {
-                return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>';
-            }
-            if (/\.(png|jpe?g|gif|webp|svg|avif)$/.test(lower) || m.startsWith('image/')) {
-                return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>';
-            }
-            return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
+        function parseTotalSizeFromRange(val) {
+            if (!val) return null;
+            const m = val.match(/\/(\d+)$/);
+            return m ? Number(m[1]) : null;
         }
 
         function hideError() {
-            errorCard.classList.remove('show');
+            errorNotice.classList.remove('show');
         }
 
-        function showError(title, message) {
-            resultCard.classList.remove('show');
+        function showError(title, message, fallbackProxyUrl) {
+            filePanel.classList.remove('show');
             errorTitle.textContent = title;
             errorMsg.textContent = message;
-            errorCard.classList.add('show');
+            if (fallbackProxyUrl) {
+                errorFallbackLink.href = fallbackProxyUrl;
+                errorFallbackLink.style.display = 'inline-block';
+            } else {
+                errorFallbackLink.style.display = 'none';
+            }
+            errorNotice.classList.add('show');
         }
 
         function friendlyStatusMessage(status, serverText) {
-            if (serverText && serverText.trim().length > 0 && serverText.trim().length < 220) {
-                return serverText.trim();
+            const trimmed = (serverText || '').trim();
+            if (trimmed.length > 0 && trimmed.length < 220 && !trimmed.startsWith('<!')) {
+                return trimmed;
             }
             const map = {
-                400: 'The URL looks invalid. Make sure it is a full http:// or https:// link.',
-                401: 'This server requires authentication to download the file (HTTP 401).',
-                403: 'The file server refused access (HTTP 403). The link may have expired or blocked proxies.',
+                400: 'Invalid URL. Enter a full http:// or https:// link.',
+                401: 'The remote server requires authentication (HTTP 401).',
+                403: 'The remote server refused access (HTTP 403). The link may have expired or blocked proxies.',
                 404: 'File not found on the remote server (HTTP 404). Check that the link is still active.',
-                429: 'The remote server is rate-limiting requests (HTTP 429). Try again in a moment.',
-                502: 'Could not reach the remote file server (HTTP 502).',
-                503: 'The remote file server is temporarily unavailable (HTTP 503).',
+                429: 'The remote server is rate-limiting requests (HTTP 429). Try again shortly.',
+                502: 'Could not reach the remote server (HTTP 502).',
+                503: 'The remote server is temporarily unavailable (HTTP 503).',
             };
-            return map[status] || `The file server returned HTTP ${status}.`;
+            return map[status] || `The remote server returned HTTP ${status}.`;
         }
 
-        function renderResultCard({ proxyUrl, filename, sizeBytes, mime, resumable, probed }) {
+        function renderPanel({ proxyUrl, filename, sizeBytes, resumable, probed }) {
             currentState = { proxyUrl, filename };
-            fileIcon.innerHTML = getFileIconSvg(filename, mime);
             fileNameEl.textContent = filename;
-            proxyPreview.textContent = proxyUrl;
-
-            fileBadges.textContent = '';
-            const addBadge = (text, extraClass) => {
-                const el = document.createElement('span');
-                el.className = `badge ${extraClass || ''}`.trim();
-                el.textContent = text;
-                fileBadges.appendChild(el);
-            };
+            proxyUrlText.textContent = proxyUrl;
+            fileMetaEl.textContent = '';
 
             if (probed) {
-                const formatted = sizeBytes !== null ? formatBytes(sizeBytes) : null;
-                addBadge(formatted || 'Unknown size', 'badge-mono');
-                if (mime) {
-                    addBadge(mime.split(';')[0].trim(), 'badge-mono');
-                }
-                if (resumable) {
-                    addBadge('Resumable ✓', 'badge-success');
-                } else {
-                    addBadge('Not resumable');
-                }
-            } else {
-                addBadge('Ready to inspect or download');
+                const sizeSpan = document.createElement('span');
+                sizeSpan.textContent = sizeBytes !== null ? (formatBytes(sizeBytes) || 'Unknown size') : 'Unknown size';
+                fileMetaEl.appendChild(sizeSpan);
+
+                const resumeSpan = document.createElement('span');
+                resumeSpan.textContent = resumable ? 'Resumable' : 'Not resumable';
+                if (resumable) resumeSpan.className = 'meta-ok';
+                fileMetaEl.appendChild(resumeSpan);
             }
 
-            resultCard.classList.add('show');
+            filePanel.classList.add('show');
         }
 
-        function triggerHiddenDownload(proxyUrl, filename) {
+        function triggerDownload(proxyUrl, filename) {
             const a = document.createElement('a');
             a.href = proxyUrl;
             a.download = filename || '';
@@ -402,18 +245,13 @@
             a.remove();
         }
 
-        function parseTotalSizeFromContentRange(headerVal) {
-            if (!headerVal) return null;
-            const match = headerVal.match(/\/(\d+)$/);
-            return match ? Number(match[1]) : null;
-        }
-
         async function probeFile(parsedUrl) {
             const proxyUrl = buildProxyUrl(parsedUrl);
             let resp = await fetch(proxyUrl, { method: 'HEAD' });
 
-            // Some file hosts reject HEAD (405/403/501); fall back to a 1-byte Range GET.
-            if ([400, 403, 405, 501].includes(resp.status)) {
+            // Many file hosts & presigned GET URLs reject HEAD (400/403/404/405/501);
+            // fall back to a 1-byte Range GET before concluding the file is unreachable.
+            if ([400, 403, 404, 405, 500, 501].includes(resp.status)) {
                 const controller = new AbortController();
                 resp = await fetch(proxyUrl, {
                     method: 'GET',
@@ -435,55 +273,43 @@
                 return {
                     ok: false,
                     status: resp.status,
+                    proxyUrl,
                     message: friendlyStatusMessage(resp.status, serverText),
                 };
             }
 
             const cd = resp.headers.get('content-disposition');
-            const filename = parseFilenameFromHeader(cd, parsedUrl);
+            const filename = parseFilename(cd, parsedUrl);
             const contentRange = resp.headers.get('content-range');
             const contentLength = resp.headers.get('content-length');
             const sizeBytes =
                 resp.status === 206 && contentRange
-                    ? parseTotalSizeFromContentRange(contentRange)
+                    ? parseTotalSizeFromRange(contentRange)
                     : contentLength !== null
                     ? Number(contentLength)
                     : null;
-            const mime = resp.headers.get('content-type') || '';
             const acceptRanges = (resp.headers.get('accept-ranges') || '').toLowerCase();
             const resumable = resp.status === 206 || acceptRanges.includes('bytes');
 
-            return {
-                ok: true,
-                proxyUrl,
-                filename,
-                sizeBytes,
-                mime,
-                resumable,
-            };
+            return { ok: true, proxyUrl, filename, sizeBytes, resumable };
         }
 
         function setBusy(busy, mode) {
             downloadBtn.disabled = busy;
             inspectBtn.disabled = busy;
-            cardDownloadBtn.disabled = busy;
             if (busy && mode === 'download') {
-                downloadBtnLabel.innerHTML = '<span class="spinner" aria-hidden="true"></span> Checking...';
+                downloadBtnLabel.innerHTML = '<span class="spinner" aria-hidden="true"></span> Checking';
             } else {
                 downloadBtnLabel.textContent = 'Download';
             }
-            if (busy && mode === 'inspect') {
-                inspectBtnLabel.textContent = 'Checking file...';
-            } else {
-                inspectBtnLabel.textContent = 'Inspect file first';
-            }
+            inspectBtn.textContent = busy && mode === 'inspect' ? 'Checking...' : 'Inspect file';
         }
 
         async function runFlow(shouldDownload) {
             hideError();
             const parsed = normalizeUrl(urlInput.value);
             if (!parsed) {
-                showError('Invalid URL', 'Enter a valid http:// or https:// download link.');
+                showError('Invalid URL', 'Enter a valid http:// or https:// link.', null);
                 urlInput.focus();
                 return;
             }
@@ -492,59 +318,58 @@
             try {
                 const info = await probeFile(parsed);
                 if (!info.ok) {
-                    showError(`Could not access file (HTTP ${info.status})`, info.message);
+                    showError(`Could not access file (HTTP ${info.status})`, info.message, info.proxyUrl);
                     return;
                 }
-                renderResultCard({ ...info, probed: true });
+                renderPanel({ ...info, probed: true });
                 if (shouldDownload) {
-                    triggerHiddenDownload(info.proxyUrl, info.filename);
-                    showToast(`Started download: ${info.filename}`);
+                    triggerDownload(info.proxyUrl, info.filename);
+                    showToast(`Downloading ${info.filename}`);
                 }
             } catch {
-                showError('Network error', 'Could not reach the proxy worker. Check your connection and try again.');
+                showError('Network error', 'Could not reach the proxy worker.', buildProxyUrl(parsed));
             } finally {
                 setBusy(false);
             }
         }
 
-        function syncInputPreview() {
+        function syncPreview() {
             const raw = urlInput.value.trim();
             clearBtn.classList.toggle('show', raw.length > 0);
             hideError();
             const parsed = normalizeUrl(raw);
             if (!parsed) {
-                resultCard.classList.remove('show');
+                filePanel.classList.remove('show');
                 return;
             }
-            renderResultCard({
+            renderPanel({
                 proxyUrl: buildProxyUrl(parsed),
-                filename: fallbackFilenameFromUrl(parsed),
+                filename: fallbackFilename(parsed),
                 sizeBytes: null,
-                mime: '',
                 resumable: false,
                 probed: false,
             });
         }
 
-        async function copyWithFeedback(text, btn, label) {
+        async function copyText(text, btn, label) {
             try {
                 await navigator.clipboard.writeText(text);
-                const original = btn.textContent;
-                btn.textContent = 'Copied ✓';
+                const prev = btn.textContent;
+                btn.textContent = 'Copied';
                 showToast(`${label} copied`);
                 setTimeout(() => {
-                    btn.textContent = original;
-                }, 1800);
+                    btn.textContent = prev;
+                }, 1600);
             } catch {
-                showToast('Clipboard access failed');
+                showToast('Clipboard failed');
             }
         }
 
-        urlInput.addEventListener('input', syncInputPreview);
+        urlInput.addEventListener('input', syncPreview);
 
         clearBtn.addEventListener('click', () => {
             urlInput.value = '';
-            syncInputPreview();
+            syncPreview();
             urlInput.focus();
         });
 
@@ -555,30 +380,20 @@
 
         inspectBtn.addEventListener('click', () => runFlow(false));
 
-        cardDownloadBtn.addEventListener('click', () => {
-            if (currentState.proxyUrl) {
-                runFlow(true);
-            }
-        });
-
         copyLinkBtn.addEventListener('click', () => {
-            if (currentState.proxyUrl) {
-                copyWithFeedback(currentState.proxyUrl, copyLinkBtn, 'Proxy link');
-            }
+            if (currentState.proxyUrl) copyText(currentState.proxyUrl, copyLinkBtn, 'Link');
         });
 
         copyCurlBtn.addEventListener('click', () => {
             if (currentState.proxyUrl) {
-                const cmd = `curl -L -J -O "${currentState.proxyUrl}"`;
-                copyWithFeedback(cmd, copyCurlBtn, 'curl command');
+                copyText(`curl -L -J -O "${currentState.proxyUrl}"`, copyCurlBtn, 'curl command');
             }
         });
 
         copyAriaBtn.addEventListener('click', () => {
             if (currentState.proxyUrl) {
-                const safeName = (currentState.filename || 'download').replace(/"/g, '');
-                const cmd = `aria2c -x 16 -s 16 -o "${safeName}" "${currentState.proxyUrl}"`;
-                copyWithFeedback(cmd, copyAriaBtn, 'aria2c command');
+                const name = (currentState.filename || 'download').replace(/"/g, '');
+                copyText(`aria2c -x 16 -s 16 -o "${name}" "${currentState.proxyUrl}"`, copyAriaBtn, 'aria2c command');
             }
         });
 
@@ -590,7 +405,7 @@
             }
             if (e.key === 'Escape' && document.activeElement === urlInput) {
                 urlInput.value = '';
-                syncInputPreview();
+                syncPreview();
                 urlInput.blur();
             }
         });
