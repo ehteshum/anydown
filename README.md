@@ -29,14 +29,14 @@ Anyflare is a self-deployed Cloudflare Worker download proxy written in Rust (`w
 
 ### Easily deploy with Cloudflare Worker
 
-[![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/ajshovon/anyflare)
+[![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/ehteshum/anydown)
 
 ### Manual Deploy
 
 ```bash
 # Clone this repo
-git clone https://github.com/ajshovon/anyflare
-cd anyflare
+git clone https://github.com/ehteshum/anydown
+cd anydown
 
 # Run tests
 cargo test

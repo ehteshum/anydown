@@ -12,10 +12,13 @@
         }
         const btn = document.getElementById('themeToggle');
         if (btn) {
-            btn.textContent = theme === 'light' ? '◑' : '◐';
             btn.setAttribute(
                 'aria-label',
-                theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'
+                theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'
+            );
+            btn.setAttribute(
+                'title',
+                theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'
             );
         }
         localStorage.setItem('theme', theme);

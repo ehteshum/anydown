@@ -366,6 +366,72 @@ fn sanitize_filename(name: &str) -> String {
     }
 }
 
+fn is_rfc5987_attr_char(b: u8) -> bool {
+    b.is_ascii_alphanumeric()
+        || matches!(
+            b,
+            b'!' | b'#' | b'$' | b'&' | b'+' | b'-' | b'.' | b'^' | b'_' | b'`' | b'|' | b'~'
+        )
+}
+
+fn encode_rfc5987(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    for &b in input.as_bytes() {
+        if is_rfc5987_attr_char(b) {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+pub fn format_content_disposition(filename: &str) -> String {
+    let clean = sanitize_filename(filename);
+    let clean = if clean.is_empty() {
+        "download".to_string()
+    } else {
+        clean
+    };
+
+    let ascii_only: String = clean
+        .chars()
+        .filter(|c| c.is_ascii() && !c.is_ascii_control() && !matches!(c, '"' | '\\' | '/' | ';'))
+        .collect();
+    let ascii_trimmed = ascii_only.trim();
+    let ascii_fallback = if ascii_trimmed.is_empty() || ascii_trimmed == "." || ascii_trimmed == ".." {
+        "download".to_string()
+    } else if ascii_trimmed.starts_with('.') {
+        format!("download{ascii_trimmed}")
+    } else {
+        ascii_trimmed.to_string()
+    };
+
+    if clean == ascii_fallback {
+        format!("attachment; filename=\"{ascii_fallback}\"")
+    } else {
+        let encoded = encode_rfc5987(&clean);
+        format!("attachment; filename=\"{ascii_fallback}\"; filename*=UTF-8''{encoded}")
+    }
+}
+
+pub fn format_upstream_error(status: u16) -> String {
+    let reason = match status {
+        400 => "Bad Request",
+        401 => "Authentication required by the file server",
+        403 => "The file server refused access (hotlink protection or expired link)",
+        404 => "File not found on the remote server",
+        405 => "Method not allowed by the remote server",
+        410 => "This download link has expired or been removed",
+        416 => "Requested byte range is not satisfiable",
+        429 => "The file server is rate-limiting requests",
+        500 => "The remote file server encountered an internal error",
+        502 | 503 | 504 => "The remote file server is temporarily unavailable",
+        _ => "Upstream server returned an error",
+    };
+    format!("Upstream error ({status}): {reason}.")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -461,6 +527,25 @@ mod tests {
             derive_filename(&u, Some("attachment; filename*=UTF-8''release%20v2.tar.gz")),
             "release v2.tar.gz"
         );
+    }
+
+    #[test]
+    fn formats_content_disposition_for_ascii_and_unicode() {
+        assert_eq!(
+            format_content_disposition("archive.zip"),
+            "attachment; filename=\"archive.zip\""
+        );
+        let bangla = format_content_disposition("বাং.zip");
+        assert!(bangla.is_ascii());
+        assert_eq!(
+            bangla,
+            "attachment; filename=\"download.zip\"; filename*=UTF-8''%E0%A6%AC%E0%A6%BE%E0%A6%82.zip"
+        );
+        let mixed = format_content_disposition("report বাংলা.pdf");
+        assert!(mixed.is_ascii());
+        assert!(mixed.starts_with("attachment; filename=\"report .pdf\"; filename*=UTF-8''")
+            || mixed.starts_with("attachment; filename=\"report .pdf\"")
+            || mixed.contains("filename*=UTF-8''"));
     }
 
     #[test]

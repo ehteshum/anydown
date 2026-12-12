@@ -1,8 +1,9 @@
 mod proxy;
 
 use proxy::{
-    constant_time_eq, derive_filename, extract_query_param, is_allowed_method, parse_host_list,
-    parse_target_url, validate_target_host, ProxyError, ALLOWED_REQUEST_HEADERS, PROXY_USER_AGENT,
+    constant_time_eq, derive_filename, extract_query_param, format_content_disposition,
+    format_upstream_error, is_allowed_method, parse_host_list, parse_target_url,
+    validate_target_host, ProxyError, ALLOWED_REQUEST_HEADERS, PROXY_USER_AGENT,
 };
 use worker::*;
 
@@ -94,7 +95,7 @@ async fn handle_proxy(req: Request, env: &Env) -> Result<Response> {
     let mut current_url = target_url;
     const MAX_REDIRECTS: usize = 5;
 
-    let mut upstream_resp = {
+    let upstream_resp = {
         let mut hops = 0usize;
         loop {
             let upstream_headers = Headers::new();
@@ -146,24 +147,55 @@ async fn handle_proxy(req: Request, env: &Env) -> Result<Response> {
         }
     };
 
-    let upstream_cd = upstream_resp.headers().get("content-disposition").ok().flatten();
+    let status = upstream_resp.status_code();
+
+    if status >= 400 {
+        let headers = Headers::new();
+        headers.set("Content-Type", "text/plain; charset=utf-8")?;
+        headers.set("X-Content-Type-Options", "nosniff")?;
+        headers.set("Access-Control-Allow-Origin", "*")?;
+        headers.set("Access-Control-Expose-Headers", "Content-Type")?;
+        let safe_status = status.clamp(400, 599);
+        if method_str == "HEAD" {
+            return Ok(Response::empty()?
+                .with_status(safe_status)
+                .with_headers(headers));
+        }
+        return Ok(Response::ok(format_upstream_error(status))?
+            .with_status(safe_status)
+            .with_headers(headers));
+    }
+
+    let upstream_cd = upstream_resp
+        .headers()
+        .get("content-disposition")
+        .ok()
+        .flatten();
     let filename = derive_filename(&current_url, upstream_cd.as_deref());
 
-    let headers = upstream_resp.headers_mut();
-    let _ = headers.delete("set-cookie");
-    let _ = headers.delete("content-security-policy");
-    headers.set("X-Content-Type-Options", "nosniff")?;
-    headers.set(
-        "Content-Disposition",
-        &format!("attachment; filename=\"{filename}\""),
-    )?;
-    headers.set("Access-Control-Allow-Origin", "*")?;
-    headers.set(
+    let new_headers = Headers::new();
+    for (k, v) in upstream_resp.headers().entries() {
+        let lower = k.to_ascii_lowercase();
+        if lower == "set-cookie" || lower == "content-security-policy" {
+            continue;
+        }
+        let _ = new_headers.append(&k, &v);
+    }
+
+    new_headers.set("X-Content-Type-Options", "nosniff")?;
+    if matches!(status, 200 | 206) {
+        new_headers.set(
+            "Content-Disposition",
+            &format_content_disposition(&filename),
+        )?;
+    }
+    new_headers.set("Access-Control-Allow-Origin", "*")?;
+    new_headers.set(
         "Access-Control-Expose-Headers",
         "Content-Length, Content-Range, Accept-Ranges, Content-Disposition, Content-Type",
     )?;
 
-    Ok(upstream_resp)
+    Ok(upstream_resp.with_headers(new_headers))
 }
 
 #[event(fetch)]
