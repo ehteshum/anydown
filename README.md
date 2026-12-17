@@ -1,8 +1,8 @@
-# Anyflare (Rust Edition)
+# AnyDown (Rust Edition)
 
 ## Introduction
 
-Anyflare is a self-deployed Cloudflare Worker download proxy written in Rust (`workers-rs` compiled to WebAssembly) to accelerate and resume downloads through Cloudflare's global edge network.
+AnyDown is a self-deployed Cloudflare Worker download proxy written in Rust (`workers-rs` compiled to WebAssembly) to accelerate and resume downloads through Cloudflare's global edge network.
 
 ## Preview
 
