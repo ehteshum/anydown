@@ -1,0 +1,13 @@
+{
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/proxy",
+      "destination": "https://anydown.ehteshum2002.workers.dev/proxy"
+    },
+    {
+      "source": "/proxy/:path*",
+      "destination": "https://anydown.ehteshum2002.workers.dev/proxy/:path*"
+    }
+  ]
+}
