@@ -3,592 +3,154 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AnyDown</title>
-    <link rel="icon" type="image/svg+xml" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%233B82F6" d="M13 13v5.585l1.828-1.828 1.415 1.415L12 22.414l-4.243-4.242 1.415-1.415L11 18.585V13h2zM12 2a7.001 7.001 0 0 1 6.954 6.194 5.5 5.5 0 0 1-.953 10.784v-2.014a3.5 3.5 0 1 0-1.112-6.91 5 5 0 1 0-9.777 0 3.5 3.5 0 0 0-1.292 6.88l.18.03v2.014a5.5 5.5 0 0 1-.954-10.784A7 7 0 0 1 12 2z"/></svg>' />
+    <title>AnyDown: resumable downloads through Cloudflare</title>
+    <meta name="description" content="Paste a direct file link and download it through Cloudflare's network, with resume support.">
+    <meta name="theme-color" content="#0b4da8">
+    <link rel="icon" type="image/svg+xml" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="%230B4DA8"/><path fill="none" stroke="%23FFC91F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M12 5v9.5M7.5 10.5 12 15l4.5-4.5M6.5 19h11"/></svg>'>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@400;600&family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
     <script src="/theme.js"></script>
+    <script src="/app.js" defer></script>
 </head>
 <body>
-    <header>
-        <a class="brand" href="/">
-            <span class="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M13 13v5.585l1.828-1.828 1.415 1.415L12 22.414l-4.243-4.242 1.415-1.415L11 18.585V13h2zM12 2a7.001 7.001 0 0 1 6.954 6.194 5.5 5.5 0 0 1-.953 10.784v-2.014a3.5 3.5 0 1 0-1.112-6.91 5 5 0 1 0-9.777 0 3.5 3.5 0 0 0-1.292 6.88l.18.03v2.014a5.5 5.5 0 0 1-.954-10.784A7 7 0 0 1 12 2z"/>
+    <header class="topbar">
+        <div class="wrap topbar-row">
+            <a class="brand" href="/">
+                <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 4v10.5M7 10l5 5 5-5M5.5 20h13"></path>
                 </svg>
-            </span>
-            <span>AnyDown</span>
-        </a>
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">
-            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="4"></circle>
-                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-            </svg>
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-        </button>
+                <span>AnyDown</span>
+            </a>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                </svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </div>
     </header>
 
     <main>
-        <div class="hero-head">
-            <h1>Direct download proxy</h1>
-            <p class="subtitle">Accelerate and resume any direct file link through Cloudflare's edge network.</p>
-        </div>
+        <section class="hero">
+            <div class="wrap">
+                <h1><span>Slow or broken download?</span> <span>Take another route.</span></h1>
+                <p class="lede">Paste a direct file link. AnyDown fetches it over Cloudflare's network, so an interrupted download can pick up where it stopped.</p>
 
-        <form id="downloadForm" novalidate>
-            <div class="command-box">
-                <div class="command-row">
-                    <div class="input-wrap">
-                        <span class="input-icon" aria-hidden="true">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                            </svg>
-                        </span>
-                        <label for="urlInput" class="sr-only">Direct file URL</label>
-                        <input
-                            type="text"
-                            inputmode="url"
-                            class="url-input"
-                            id="urlInput"
-                            placeholder="Paste a direct file URL..."
-                            autocomplete="off"
-                            spellcheck="false"
-                            required
-                        >
-                        <button type="button" class="inline-util-btn" id="pasteBtn" title="Paste from clipboard">Paste</button>
-                        <button type="button" class="inline-util-btn icon-only hidden" id="clearBtn" aria-label="Clear URL" title="Clear">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                                <path d="M18 6 6 18M6 6l12 12"></path>
-                            </svg>
-                        </button>
+                <form id="downloadForm" novalidate>
+                    <div class="command">
+                        <div class="field" id="field">
+                            <label for="urlInput" class="sr-only">Direct file link</label>
+                            <input
+                                type="text"
+                                inputmode="url"
+                                enterkeyhint="go"
+                                id="urlInput"
+                                placeholder="Paste a direct file link"
+                                autocomplete="off"
+                                autocapitalize="off"
+                                autocorrect="off"
+                                spellcheck="false"
+                                aria-describedby="inputError"
+                            >
+                            <button type="button" class="field-btn" id="pasteBtn">Paste</button>
+                            <button type="button" class="field-btn" id="clearBtn" hidden>Clear</button>
+                        </div>
+                        <button type="submit" class="primary-btn" id="downloadBtn">Download</button>
                     </div>
-                    <button type="submit" class="primary-btn" id="downloadBtn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="7 10 12 15 17 10"></polyline>
-                            <line x1="12" y1="15" x2="12" y2="3"></line>
-                        </svg>
-                        <span id="downloadBtnLabel">Download</span>
-                    </button>
-                </div>
-            </div>
+                    <p class="input-error" id="inputError" role="alert"></p>
 
-            <div class="command-footer">
-                <div class="host-pill" id="hostPill">
-                    <span class="host-dot" aria-hidden="true"></span>
-                    <span id="hostLabel">Supports HTTP, HTTPS &amp; byte-range resume</span>
-                </div>
-                <button type="button" class="inspect-btn" id="inspectBtn">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <path d="m21 21-4.35-4.35"></path>
-                    </svg>
-                    <span id="inspectBtnLabel">Inspect file</span>
-                </button>
+                    <div class="route-row">
+                        <ol class="route" id="route" data-state="idle" aria-label="Download route">
+                            <li><span class="stop" id="routeHost">File source</span></li>
+                            <li><span class="stop">Cloudflare</span></li>
+                            <li><span class="stop">You</span></li>
+                        </ol>
+                        <button type="button" class="check-btn" id="checkBtn">Check link</button>
+                    </div>
+                </form>
             </div>
-        </form>
-
-        <div class="error-notice" id="errorNotice" role="alert" aria-live="assertive">
-            <span class="error-icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                </svg>
-            </span>
-            <div class="error-body">
-                <div class="error-title" id="errorTitle">Could not access file</div>
-                <div class="error-msg" id="errorMsg"></div>
-                <a class="error-fallback" id="errorFallbackLink" href="#" download>Try downloading directly anyway</a>
-            </div>
-        </div>
-
-        <div class="file-card" id="fileCard" aria-live="polite">
-            <div class="file-top">
-                <span class="file-icon-box" id="fileIconBox" aria-hidden="true"></span>
-                <div class="file-details">
-                    <div class="file-name" id="fileName">download</div>
-                    <div class="file-meta" id="fileMeta"></div>
-                </div>
-            </div>
-
-            <div class="copy-toolbar">
-                <div class="segmented" role="tablist" aria-label="Output format">
-                    <button type="button" class="seg-btn active" data-mode="link" role="tab" aria-selected="true">Proxy URL</button>
-                    <button type="button" class="seg-btn" data-mode="curl" role="tab" aria-selected="false">curl</button>
-                    <button type="button" class="seg-btn" data-mode="aria2c" role="tab" aria-selected="false">aria2c</button>
-                </div>
-            </div>
-
-            <div class="code-bar">
-                <code class="code-output" id="codeOutput"></code>
-                <button type="button" class="copy-action-btn" id="copyCodeBtn">Copy</button>
-            </div>
-        </div>
-
-        <section class="recent-section" id="recentSection" aria-label="Recent links">
-            <div class="recent-head">
-                <span class="recent-title">Recent</span>
-                <button type="button" class="recent-clear" id="clearRecentBtn">Clear</button>
-            </div>
-            <div class="recent-list" id="recentList"></div>
         </section>
+
+        <div class="wrap content">
+            <p class="sr-only" id="status" role="status"></p>
+
+            <section class="notice" id="errorNotice" aria-labelledby="errorTitle" hidden>
+                <h2 id="errorTitle"></h2>
+                <p id="errorMsg"></p>
+                <div class="notice-actions">
+                    <button type="button" class="secondary-btn" id="retryBtn">Try again</button>
+                    <a class="text-link" id="errorFallbackLink" href="#" download>Download anyway</a>
+                </div>
+            </section>
+
+            <section class="file" id="fileCard" aria-labelledby="fileName" hidden>
+                <div class="file-head">
+                    <span class="file-ext" id="fileExt" aria-hidden="true"></span>
+                    <h2 id="fileName"></h2>
+                </div>
+                <dl class="facts">
+                    <div><dt>Size</dt><dd id="factSize"></dd></div>
+                    <div><dt>Type</dt><dd id="factType"></dd></div>
+                    <div><dt>Resume</dt><dd id="factResume"></dd></div>
+                </dl>
+                <p class="file-note" id="fileNote" hidden></p>
+
+                <div class="output">
+                    <div class="tabs" role="tablist" aria-label="Ways to download">
+                        <button type="button" role="tab" id="tab-link" data-mode="link" aria-controls="outputPanel" aria-selected="true">Proxy link</button>
+                        <button type="button" role="tab" id="tab-curl" data-mode="curl" aria-controls="outputPanel" aria-selected="false" tabindex="-1">curl</button>
+                        <button type="button" role="tab" id="tab-aria2c" data-mode="aria2c" aria-controls="outputPanel" aria-selected="false" tabindex="-1">aria2c</button>
+                    </div>
+                    <div class="output-panel" id="outputPanel" role="tabpanel" aria-labelledby="tab-link">
+                        <div class="code-row">
+                            <code id="codeOutput" tabindex="0"></code>
+                            <button type="button" class="secondary-btn" id="copyBtn">Copy</button>
+                        </div>
+                        <p class="output-hint" id="outputHint"></p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="lower">
+                <section class="recent" id="recentSection" aria-labelledby="recentTitle" hidden>
+                    <div class="section-head">
+                        <h2 id="recentTitle">Recent links</h2>
+                        <button type="button" class="quiet-btn" id="clearRecentBtn">Clear all</button>
+                    </div>
+                    <ul id="recentList"></ul>
+                    <p class="recent-foot">Saved only in this browser.</p>
+                </section>
+
+                <section class="help" aria-label="Which links work">
+                    <div>
+                        <h2>Links that work</h2>
+                        <ul>
+                            <li>Direct links to a file, over http or https</li>
+                            <li>Links that redirect to a file</li>
+                            <li>Resuming, when the source supports it</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h2>Links that don't</h2>
+                        <ul>
+                            <li>Files that need you to be signed in</li>
+                            <li>Pages with a download button on them</li>
+                            <li>Addresses on your local network</li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </div>
     </main>
 
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-    <script>
-        const downloadForm = document.getElementById('downloadForm');
-        const urlInput = document.getElementById('urlInput');
-        const pasteBtn = document.getElementById('pasteBtn');
-        const clearBtn = document.getElementById('clearBtn');
-        const downloadBtn = document.getElementById('downloadBtn');
-        const downloadBtnLabel = document.getElementById('downloadBtnLabel');
-        const inspectBtn = document.getElementById('inspectBtn');
-        const inspectBtnLabel = document.getElementById('inspectBtnLabel');
-        const hostPill = document.getElementById('hostPill');
-        const hostLabel = document.getElementById('hostLabel');
-        const errorNotice = document.getElementById('errorNotice');
-        const errorTitle = document.getElementById('errorTitle');
-        const errorMsg = document.getElementById('errorMsg');
-        const errorFallbackLink = document.getElementById('errorFallbackLink');
-        const fileCard = document.getElementById('fileCard');
-        const fileIconBox = document.getElementById('fileIconBox');
-        const fileNameEl = document.getElementById('fileName');
-        const fileMetaEl = document.getElementById('fileMeta');
-        const segBtns = Array.from(document.querySelectorAll('.seg-btn'));
-        const codeOutput = document.getElementById('codeOutput');
-        const copyCodeBtn = document.getElementById('copyCodeBtn');
-        const recentSection = document.getElementById('recentSection');
-        const recentList = document.getElementById('recentList');
-        const clearRecentBtn = document.getElementById('clearRecentBtn');
-        const toast = document.getElementById('toast');
-
-        const RECENT_KEY = 'anyflare_recent_v1';
-        let toastTimer = null;
-        let outputMode = 'link';
-        let currentState = { proxyUrl: '', filename: 'download' };
-
-        function showToast(message) {
-            toast.textContent = message;
-            toast.classList.add('show');
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.remove('show');
-                toastTimer = null;
-            }, 2400);
-        }
-
-        function normalizeUrl(raw) {
-            const trimmed = raw.trim();
-            if (!trimmed) return null;
-            const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed);
-            const candidate = hasScheme ? trimmed : `https://${trimmed}`;
-            try {
-                const parsed = new URL(candidate);
-                if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
-                return parsed;
-            } catch {
-                return null;
-            }
-        }
-
-        function buildProxyUrl(parsedUrl) {
-            return `${window.location.origin}/proxy?url=${encodeURIComponent(parsedUrl.toString())}`;
-        }
-
-        function fallbackFilename(parsedUrl) {
-            const parts = parsedUrl.pathname.split('/').filter(Boolean);
-            const last = parts[parts.length - 1];
-            if (!last) return 'download';
-            try {
-                return decodeURIComponent(last);
-            } catch {
-                return last;
-            }
-        }
-
-        function parseFilename(cd, parsedUrl) {
-            if (cd) {
-                const starMatch = cd.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
-                if (starMatch && starMatch[1]) {
-                    try {
-                        return decodeURIComponent(starMatch[1].trim().replace(/^"|"$/g, ''));
-                    } catch {
-                        return starMatch[1].trim();
-                    }
-                }
-                const plainMatch = cd.match(/filename\s*=\s*"([^"]+)"/i) || cd.match(/filename\s*=\s*([^;]+)/i);
-                if (plainMatch && plainMatch[1]) {
-                    return plainMatch[1].trim().replace(/^"|"$/g, '');
-                }
-            }
-            return fallbackFilename(parsedUrl);
-        }
-
-        function formatBytes(bytes) {
-            const n = Number(bytes);
-            if (!Number.isFinite(n) || n < 0) return null;
-            if (n < 1024) return `${n} B`;
-            const units = ['KB', 'MB', 'GB', 'TB'];
-            let val = n;
-            let i = -1;
-            while (val >= 1024 && i < units.length - 1) {
-                val /= 1024;
-                i++;
-            }
-            return `${val.toFixed(2)} ${units[i]}`;
-        }
-
-        function parseTotalSizeFromRange(val) {
-            if (!val) return null;
-            const m = val.match(/\/(\d+)$/);
-            return m ? Number(m[1]) : null;
-        }
-
-        function fileIconSvg(filename, mime) {
-            const lower = (filename || '').toLowerCase();
-            const m = (mime || '').toLowerCase();
-            if (/\.(zip|tar|gz|bz2|xz|7z|rar|iso|dmg)$/.test(lower) || m.includes('zip') || m.includes('archive')) {
-                return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>';
-            }
-            if (/\.(mp4|mkv|webm|mov|avi)$/.test(lower) || m.startsWith('video/')) {
-                return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><polygon points="10 9 15 12 10 15 10 9"></polygon></svg>';
-            }
-            if (/\.(mp3|wav|flac|ogg|m4a)$/.test(lower) || m.startsWith('audio/')) {
-                return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>';
-            }
-            if (/\.(png|jpe?g|gif|webp|svg|avif)$/.test(lower) || m.startsWith('image/')) {
-                return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>';
-            }
-            return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
-        }
-
-        function currentCommandString() {
-            const { proxyUrl, filename } = currentState;
-            if (!proxyUrl) return '';
-            if (outputMode === 'curl') return `curl -L -J -O "${proxyUrl}"`;
-            if (outputMode === 'aria2c') {
-                const safeName = (filename || 'download').replace(/"/g, '');
-                return `aria2c -x 16 -s 16 -o "${safeName}" "${proxyUrl}"`;
-            }
-            return proxyUrl;
-        }
-
-        function renderCodeOutput() {
-            codeOutput.textContent = currentCommandString();
-        }
-
-        function hideError() {
-            errorNotice.classList.remove('show');
-        }
-
-        function showError(title, message, fallbackProxyUrl) {
-            fileCard.classList.remove('show');
-            errorTitle.textContent = title;
-            errorMsg.textContent = message;
-            if (fallbackProxyUrl) {
-                errorFallbackLink.href = fallbackProxyUrl;
-                errorFallbackLink.style.display = 'inline-flex';
-            } else {
-                errorFallbackLink.style.display = 'none';
-            }
-            errorNotice.classList.add('show');
-        }
-
-        function friendlyStatusMessage(status, serverText) {
-            const trimmed = (serverText || '').trim();
-            if (trimmed.length > 0 && trimmed.length < 220 && !trimmed.startsWith('<!')) {
-                return trimmed;
-            }
-            const map = {
-                400: 'Invalid URL. Enter a full http:// or https:// link.',
-                401: 'The remote server requires authentication (HTTP 401).',
-                403: 'The remote server refused access (HTTP 403). The link may have expired or blocked proxies.',
-                404: 'File not found on the remote server (HTTP 404). Check that the link is still active.',
-                429: 'The remote server is rate-limiting requests (HTTP 429). Try again shortly.',
-                502: 'Could not reach the remote server (HTTP 502).',
-                503: 'The remote server is temporarily unavailable (HTTP 503).',
-            };
-            return map[status] || `The remote server returned HTTP ${status}.`;
-        }
-
-        function renderFileCard({ proxyUrl, filename, sizeBytes, mime, resumable, probed }) {
-            currentState = { proxyUrl, filename };
-            fileIconBox.innerHTML = fileIconSvg(filename, mime);
-            fileNameEl.textContent = filename;
-            fileMetaEl.textContent = '';
-
-            if (probed) {
-                const addChip = (text, cls) => {
-                    const el = document.createElement('span');
-                    el.className = `meta-chip ${cls || ''}`.trim();
-                    el.textContent = text;
-                    fileMetaEl.appendChild(el);
-                };
-                addChip(sizeBytes !== null ? (formatBytes(sizeBytes) || 'Unknown size') : 'Unknown size');
-                if (mime) addChip(mime.split(';')[0].trim());
-                addChip(resumable ? 'Resumable' : 'Not resumable', resumable ? 'ok' : '');
-            } else {
-                const span = document.createElement('span');
-                span.textContent = 'Ready to inspect or download';
-                fileMetaEl.appendChild(span);
-            }
-
-            renderCodeOutput();
-            fileCard.classList.add('show');
-        }
-
-        function saveRecent(urlStr, filename, host) {
-            try {
-                const existing = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
-                const next = [
-                    { url: urlStr, filename, host },
-                    ...existing.filter((item) => item.url !== urlStr),
-                ].slice(0, 5);
-                localStorage.setItem(RECENT_KEY, JSON.stringify(next));
-                renderRecent();
-            } catch {}
-        }
-
-        function renderRecent() {
-            let items = [];
-            try {
-                items = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
-            } catch {}
-
-            recentList.textContent = '';
-            if (!items.length) {
-                recentSection.classList.remove('show');
-                return;
-            }
-            for (const item of items) {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'recent-item';
-                const name = document.createElement('span');
-                name.className = 'recent-item-name';
-                name.textContent = item.filename || item.url;
-                const host = document.createElement('span');
-                host.className = 'recent-item-host';
-                host.textContent = item.host || '';
-                btn.append(name, host);
-                btn.addEventListener('click', () => {
-                    urlInput.value = item.url;
-                    syncInputState();
-                    urlInput.focus();
-                });
-                recentList.appendChild(btn);
-            }
-            recentSection.classList.add('show');
-        }
-
-        function triggerDownload(proxyUrl, filename) {
-            const a = document.createElement('a');
-            a.href = proxyUrl;
-            a.download = filename || '';
-            a.style.display = 'none';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-        }
-
-        async function probeFile(parsedUrl) {
-            const proxyUrl = buildProxyUrl(parsedUrl);
-            let resp = await fetch(proxyUrl, { method: 'HEAD' });
-
-            if ([400, 403, 404, 405, 500, 501].includes(resp.status)) {
-                const controller = new AbortController();
-                resp = await fetch(proxyUrl, {
-                    method: 'GET',
-                    headers: { Range: 'bytes=0-0' },
-                    signal: controller.signal,
-                });
-                if (resp.body && typeof resp.body.cancel === 'function') {
-                    resp.body.cancel().catch(() => {});
-                } else {
-                    controller.abort();
-                }
-            }
-
-            if (!resp.ok && resp.status !== 206) {
-                let serverText = '';
-                try {
-                    serverText = await resp.text();
-                } catch {}
-                return {
-                    ok: false,
-                    status: resp.status,
-                    proxyUrl,
-                    message: friendlyStatusMessage(resp.status, serverText),
-                };
-            }
-
-            const cd = resp.headers.get('content-disposition');
-            const filename = parseFilename(cd, parsedUrl);
-            const contentRange = resp.headers.get('content-range');
-            const contentLength = resp.headers.get('content-length');
-            const sizeBytes =
-                resp.status === 206 && contentRange
-                    ? parseTotalSizeFromRange(contentRange)
-                    : contentLength !== null
-                    ? Number(contentLength)
-                    : null;
-            const mime = resp.headers.get('content-type') || '';
-            const acceptRanges = (resp.headers.get('accept-ranges') || '').toLowerCase();
-            const resumable = resp.status === 206 || acceptRanges.includes('bytes');
-
-            return { ok: true, proxyUrl, filename, sizeBytes, mime, resumable };
-        }
-
-        function setBusy(busy, mode) {
-            downloadBtn.disabled = busy;
-            inspectBtn.disabled = busy;
-            if (busy && mode === 'download') {
-                downloadBtnLabel.innerHTML = '<span class="spinner" aria-hidden="true"></span> Checking';
-            } else {
-                downloadBtnLabel.textContent = 'Download';
-            }
-            inspectBtnLabel.textContent = busy && mode === 'inspect' ? 'Checking...' : 'Inspect file';
-        }
-
-        async function runFlow(shouldDownload) {
-            hideError();
-            const parsed = normalizeUrl(urlInput.value);
-            if (!parsed) {
-                showError('Invalid URL', 'Enter a valid http:// or https:// link.', null);
-                urlInput.focus();
-                return;
-            }
-
-            setBusy(true, shouldDownload ? 'download' : 'inspect');
-            try {
-                const info = await probeFile(parsed);
-                if (!info.ok) {
-                    showError(`Could not access file (HTTP ${info.status})`, info.message, info.proxyUrl);
-                    return;
-                }
-                renderFileCard({ ...info, probed: true });
-                saveRecent(parsed.toString(), info.filename, parsed.hostname);
-                if (shouldDownload) {
-                    triggerDownload(info.proxyUrl, info.filename);
-                    showToast(`Downloading ${info.filename}`);
-                }
-            } catch {
-                showError('Network error', 'Could not reach the proxy worker.', buildProxyUrl(parsed));
-            } finally {
-                setBusy(false);
-            }
-        }
-
-        function syncInputState() {
-            const raw = urlInput.value.trim();
-            const hasText = raw.length > 0;
-            pasteBtn.classList.toggle('hidden', hasText);
-            clearBtn.classList.toggle('hidden', !hasText);
-            hideError();
-
-            const parsed = normalizeUrl(raw);
-            if (!parsed) {
-                hostPill.classList.remove('ready');
-                hostLabel.textContent = 'Supports HTTP, HTTPS & byte-range resume';
-                fileCard.classList.remove('show');
-                return;
-            }
-
-            hostPill.classList.add('ready');
-            hostLabel.textContent = parsed.hostname;
-            renderFileCard({
-                proxyUrl: buildProxyUrl(parsed),
-                filename: fallbackFilename(parsed),
-                sizeBytes: null,
-                mime: '',
-                resumable: false,
-                probed: false,
-            });
-        }
-
-        urlInput.addEventListener('input', syncInputState);
-
-        pasteBtn.addEventListener('click', async () => {
-            try {
-                const text = await navigator.clipboard.readText();
-                if (text) {
-                    urlInput.value = text.trim();
-                    syncInputState();
-                    urlInput.focus();
-                } else {
-                    showToast('Clipboard is empty');
-                }
-            } catch {
-                showToast('Clipboard access blocked by browser');
-                urlInput.focus();
-            }
-        });
-
-        clearBtn.addEventListener('click', () => {
-            urlInput.value = '';
-            syncInputState();
-            urlInput.focus();
-        });
-
-        downloadForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            runFlow(true);
-        });
-
-        inspectBtn.addEventListener('click', () => runFlow(false));
-
-        segBtns.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                outputMode = btn.dataset.mode;
-                segBtns.forEach((b) => {
-                    const active = b === btn;
-                    b.classList.toggle('active', active);
-                    b.setAttribute('aria-selected', active ? 'true' : 'false');
-                });
-                renderCodeOutput();
-            });
-        });
-
-        copyCodeBtn.addEventListener('click', async () => {
-            const text = currentCommandString();
-            if (!text) return;
-            try {
-                await navigator.clipboard.writeText(text);
-                copyCodeBtn.textContent = 'Copied';
-                showToast('Copied to clipboard');
-                setTimeout(() => {
-                    copyCodeBtn.textContent = 'Copy';
-                }, 1600);
-            } catch {
-                showToast('Clipboard failed');
-            }
-        });
-
-        clearRecentBtn.addEventListener('click', () => {
-            localStorage.removeItem(RECENT_KEY);
-            renderRecent();
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-                e.preventDefault();
-                urlInput.focus();
-                urlInput.select();
-            }
-            if (e.key === 'Escape' && document.activeElement === urlInput) {
-                urlInput.value = '';
-                syncInputState();
-                urlInput.blur();
-            }
-        });
-
-        renderRecent();
-    </script>
+    <div class="toast" id="toast">
+        <span id="toastText" role="status"></span>
+        <button type="button" id="toastAction" hidden>Undo</button>
+    </div>
 </body>
 </html>
